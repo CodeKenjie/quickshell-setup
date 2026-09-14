@@ -88,15 +88,19 @@ PanelWindow {
                     }
 
                     Keys.onTabPressed: {
-                        appList.currentIndex = Math.min(appList.count - 1, appList.currentIndex + 1)
+                        if(appList.count > 0) {
+                            appList.currentIndex = (appList.currentIndex + 1) % appList.count
+                        }
                     }
 
                     Keys.onBacktabPressed: {
-                        appList.currentIndex = Math.max(0, appList.currentIndex - 1)
+                        if(appList.count > 0) {
+                            appList.currentIndex = (appList.currentIndex - 1 + appList.count) % appList.count
+                        }
                     }
 
                     Keys.onReturnPressed: {
-                        const app = DesktopEntries.applications.values[appList.currentIndex]
+                        const app = appList.currentItem?.modelData 
 
                         if(app){
                             app.execute()
@@ -106,16 +110,6 @@ PanelWindow {
 
                     background: Rectangle {
                         color: Globals.none
-                    }
-
-                    onTextChanged: {
-                        for(let i = 0; i < DesktopEntries.applications.values.length; i++){
-                            const app = DesktopEntries.applications.values[i]
-                            if(input.text === '' || app.name.toLowerCase().includes(input.text.toLowerCase())){
-                                appList.currentIndex = i
-                                break
-                            }
-                        }
                     }
 
                     onActiveFocusChanged: {
@@ -145,16 +139,18 @@ PanelWindow {
             clip: true
             currentIndex: 0
 
-            model: DesktopEntries.applications
+            model: ScriptModel {
+                values: DesktopEntries.applications.values.filter(
+                    app => input.text === "" ||  app.name.toLowerCase().includes(input.text.toLowerCase())
+                )
+            }
 
             delegate: Item {
                 id: app
-                implicitHeight: matches ? 49 : 0
+                implicitHeight: 49
                 implicitWidth: ListView.view.width
-                visible: matches
 
 
-                readonly property bool matches: input.text === '' || modelData.name.toLowerCase().includes(input.text.toLowerCase())
                 readonly property bool isSelected: ListView.isCurrentItem 
 
                 Rectangle { 

@@ -146,7 +146,7 @@ Rectangle {
                         visible: !modelData.paired && !modelData.connected
 
                         Timer {
-                            interval: 60 * 1000
+                            interval: 1000
                             running: Globals.btManager
                             repeat: true
                             onTriggered: {

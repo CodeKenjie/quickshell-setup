@@ -4,7 +4,7 @@ import "Themes.js" as Themes
 
 QtObject {
     id: white
-    property var currentTheme: Themes.colors.ghostlyLight
+    property var currentTheme: Themes.colors.light
     property bool openMenu: false
     property bool openMxr: false
     property bool openNotifPanel: false
