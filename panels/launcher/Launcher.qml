@@ -100,10 +100,14 @@ PanelWindow {
                     }
 
                     Keys.onReturnPressed: {
-                        const app = appList.currentItem?.modelData 
+                        if(appList.count <= 0) {
+                            return
+                        }
 
-                        if(app){
-                            app.execute()
+                        var entry = appList.model.values[appList.currentIndex]
+
+                        if(entry) {
+                            entry.execute();
                             Globals.openLauncher = false
                         }
                     }
