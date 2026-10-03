@@ -29,12 +29,14 @@ Rectangle {
                     implicitWidth: icon.implicitWidth
                     implicitHeight: icon.implicitHeight
                     color: Globals.none
-                    visible: modelData.hasMenu
 
                     QsMenuAnchor {
                         id: menuAnchor
                         menu:modelData.menu
                         anchor.window: tray.parentWindow
+                        anchor.edges: Edges.Top
+                        anchor.gravity: Edges.Top
+                        anchor.margins.top: -8
                     }
 
                     Image {
@@ -48,12 +50,14 @@ Rectangle {
 
                         MouseArea {
                             anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if(modelData.hasMenu){
-                                    menuAnchor.open
-                                } else {
-                                    modelData.activate(0, 0)
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            cursorShape: modelData.hasMenu ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: mouse => {
+                                if(mouse.button === Qt.LeftButton && !modelData.onlyMenu){
+                                    modelData.activate()
+                                } else if (modelData.hasMenu) {
+                                    menuAnchor.anchor.rect = tray.parentWindow.contentItem.mapFromItem(icon, 0, 0, icon.width, icon.height)
+                                    menuAnchor.open()
                                 }
                             }
                         }

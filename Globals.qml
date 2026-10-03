@@ -1,10 +1,32 @@
 pragma Singleton
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import "Themes.js" as Themes
 
-QtObject {
+Singleton {
     id: white
-    property var currentTheme: Themes.colors.light
+
+    property string themeName: 'light'
+    property var currentTheme: Themes.colors[themeName] ?? Themes.colors.light
+
+    readonly property string themeFile: '/home/kenjie/.config/theme.txt'
+
+    FileView {
+        id: themeStore
+        path: white.themeFile
+        onLoaded: {
+            const saved = text().trim()
+            if (Themes.colors[saved]) white.themeName = saved
+        }
+    }
+
+    function setTheme(name) {
+        if (!Themes.colors[name]) return
+        themeName = name
+        themeStore.setText(name)
+    }
+
     property bool openMenu: false
     property bool openMxr: false
     property bool openNotifPanel: false
@@ -16,10 +38,12 @@ QtObject {
     property bool sourceManager: false
     property bool btManager: false
     property bool netManager: false
+    property bool pinTopBar: false
 
     property string wallpapers: '/home/kenjie/Pictures/Wallpapers'
     property string fontFam: 'JetBrainsMono Nerd Font'
     property string terminal: 'ghostty'
+    property int topBarHideInterval: 3 * 1000
 
     property color none: "transparent"
     property color shadowColor: currentTheme.shadow
@@ -38,8 +62,8 @@ QtObject {
     property int sideMargin: 5
     property int sideWidth: 1920 / 4
     property int sideHeight: 1080 / 2
-    property int radius: height / 2
-    property int statRadius: 10
+    property int radius: height / 6
+    property int statRadius: 4
     property int borderWidth: 2
     property int fontSize: 16 
     property int mfontSize: 12

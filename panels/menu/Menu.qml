@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import QtQuick.Layouts
 import Quickshell.Widgets
 import "modules"
 import '../..'
@@ -12,7 +13,7 @@ PanelWindow {
         right: true
         bottom: true
     }
-    implicitWidth: Globals.sideWidth + Globals.sideWidth
+    implicitWidth: Globals.sideWidth * 2
     exclusiveZone: 0
     color: Globals.none
 
@@ -37,9 +38,9 @@ PanelWindow {
         anchors.fill: menu
         radius: menu.radius
         color: Globals.shadowColor
-        blur: 25
-        spread: 0.2
-        opacity: 0.3
+        blur: 20
+        spread: 0
+        opacity: 0.1
         offset: Qt.vector2d(0, 0)
     }
 
@@ -47,13 +48,13 @@ PanelWindow {
         id: menu
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.topMargin: Globals.height + (Globals.topMargin * 2)
+        anchors.topMargin: Globals.pinTopBar ? 0 : Globals.height + (Globals.topMargin * 2)
         anchors.rightMargin: Globals.sideMargin + 15
         implicitHeight: Globals.openMenu ? menuContents.implicitHeight + 20 : 0
         implicitWidth: Globals.openMenu ? menuContents.implicitWidth + 20 : 0
         color: Globals.bgColor
-        radius: 15
-        topRightRadius: 5
+        radius: Globals.radius
+        topRightRadius: Globals.statRadius / 2
         clip: true
         z: 20
 
@@ -105,7 +106,7 @@ PanelWindow {
         }
     }
 
-    Column {
+    ColumnLayout {
         spacing: 10
         anchors.bottom: parent.bottom
         anchors.right: parent.right
@@ -114,43 +115,40 @@ PanelWindow {
 
         NotificationPopup { 
             id: notificationPopup
-            anchors.right: parent.right
-            anchors.bottom: mixer.top
-            z: 20
-        }
-
-        RectangularShadow {
-            anchors.fill: notificationPanel
-            radius: notificationPanel.radius
-            color: Globals.shadowColor
-            blur: 25
-            spread: 0.2
-            opacity: 0.3
-            offset: Qt.vector2d(0, 0)
+            Layout.alignment: Qt.AlignRight
+            visible: implicitHeight > 0
         }
 
         NotificationPanel { 
             id: notificationPanel
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            z: 20
-        }
+            Layout.alignment: Qt.AlignRight
+            visible: implicitHeight > 0
 
-        RectangularShadow {
-            anchors.fill: mixer
-            radius: mixer.radius
-            color: Globals.shadowColor
-            blur: 25
-            spread: 0.2
-            opacity: 0.3
-            offset: Qt.vector2d(0, 0)
+            RectangularShadow {
+                anchors.fill: parent
+                radius: notificationPanel.radius
+                color: Globals.shadowColor
+                blur: 25
+                spread: 0.2
+                opacity: 0.3
+                z: -1
+            }
+
         }
 
         Mixer { 
             id: mixer 
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            z: 20
+            Layout.alignment: Qt.AlignRight
+
+            RectangularShadow {
+                anchors.fill: parent
+                radius: notificationPanel.radius
+                color: Globals.shadowColor
+                blur: 25
+                spread: 0.2
+                opacity: 0.3
+                z: -1
+            }
         }
     }
 

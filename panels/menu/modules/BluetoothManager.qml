@@ -7,8 +7,30 @@ Rectangle {
     implicitHeight: Globals.btManager ? manager.implicitHeight : 0
     implicitWidth: manager.implicitWidth
     color: Globals.none
+    clip: true
 
-    property var adapter: Bluetooth.defaultAdapter
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var pairedDevices: adapter?.devices?.values.filter(d => d.paired) ?? []
+    readonly property var discoveredDevices: adapter?.devices?.values.filter(d => !d.paired && !d.connected) ?? []
+
+    property bool isScanning: Globals.btManager
+
+    Timer {
+        interval: 1000
+        running: Globals.btManager
+        repeat: true
+        onTriggered: {
+            if(bluetooth.adapter?.discovering){
+                bluetooth.adapter.discovering = false
+            }
+
+            Qt.callLater(() => {
+                if(bluetooth.adapter?.enabled){
+                    bluetooth.adapter.discovering = true
+                }
+            })
+        } 
+    }
 
     Column {
         id: manager
@@ -34,7 +56,7 @@ Rectangle {
             Column {
                 id: list
                 Repeater {
-                    model: bluetooth.adapter?.devices
+                    model: bluetooth.pairedDevices
 
                     delegate: Rectangle {
                         id: each
@@ -42,7 +64,6 @@ Rectangle {
                         implicitHeight: model_a.implicitHeight + 10
                         color: hover_a.hovered ? Globals.hoverBg : Globals.btnColor
                         radius: height / 3
-                        visible: modelData.paired
 
                         Row {
                             id: model_a
@@ -65,7 +86,7 @@ Rectangle {
                                 font.pixelSize: Globals.mIcon
                                 font.family: Globals.fontFam
                                 text: {
-                                    modelData.connected ? 
+                                    modelData.connected && modelData.paired ? 
                                         '󰴽 Connected'
                                     : modelData.connecting ?
                                         'Connecting ...'
@@ -79,7 +100,7 @@ Rectangle {
                                     onClicked: {
                                         if(modelData.connected){
                                             modelData.disconnect()
-                                        } else {
+                                        } else if(!modelData.connecting) {
                                             modelData.connect()
                                         }
                                     }
@@ -120,7 +141,7 @@ Rectangle {
             font.family: Globals.fontFam
             font.bold: true
             opacity: 0.5
-            text: bluetooth.adapter?.discovering ? 'Available Devices ...' : 'Available Devices:'
+            text: bluetooth.isScanning ? 'Available Devices ...' : 'Available Devices:'
         }
 
         Flickable {
@@ -135,7 +156,7 @@ Rectangle {
                 id: available
                 spacing: 5
                 Repeater {
-                    model: bluetooth.adapter?.devices
+                    model: bluetooth.discoveredDevices
 
                     delegate: Rectangle {
                         id: discovered
@@ -143,24 +164,6 @@ Rectangle {
                         implicitHeight: model_b.implicitHeight + 5
                         color: hover_b.hovered ? Globals.hoverBg : Globals.btnColor
                         radius: height / 3
-                        visible: !modelData.paired && !modelData.connected
-
-                        Timer {
-                            interval: 1000
-                            running: Globals.btManager
-                            repeat: true
-                            onTriggered: {
-                                if(bluetooth.adapter?.discovering){
-                                    bluetooth.adapter.discovering = false
-                                }
-
-                                Qt.callLater(() => {
-                                    if(bluetooth.adapter?.enabled){
-                                        bluetooth.adapter.discovering = true
-                                    }
-                                })
-                            } 
-                        }
 
                         Connections {
                             target: modelData
@@ -204,7 +207,7 @@ Rectangle {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if(!modelData.paired && !modelData.connecting){
+                                if(!modelData.paired && !modelData.pairing){
                                     modelData.pair()
                                 }
                             }

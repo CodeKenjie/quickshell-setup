@@ -50,7 +50,7 @@ PanelWindow {
         implicitHeight: contents.implicitHeight
         implicitWidth: Globals.sidePanel ?  Globals.sideWidth : 0
         color: Globals.bgColor
-        radius: 10
+        radius: Globals.radius
         topRightRadius: 0
         bottomRightRadius: 0
         border.width: 2

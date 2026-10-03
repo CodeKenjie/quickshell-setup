@@ -61,12 +61,12 @@ Rectangle {
                 onClicked: {
                     if(!bluetooth.adapter.enabled){
                         Globals.btManager = false
+                    } else {
+                        Globals.netManager = false
+                        Globals.outputManager = false
+                        Globals.sourceManager = false
+                        Globals.btManager = !Globals.btManager
                     }
-
-                    Globals.netManager = false
-                    Globals.outputManager = false
-                    Globals.sourceManager = false
-                    Globals.btManager = !Globals.btManager
                 }
             }
 

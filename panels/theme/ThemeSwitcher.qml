@@ -120,10 +120,7 @@ PanelWindow {
             Keys.onBacktabPressed: currentIndex = (currentIndex - 1 + count) % count
 
             Keys.onReturnPressed: {
-                let selected = list.model[currentIndex]
-                if(Themes.colors[selected]){
-                    Globals.currentTheme = Themes.colors[selected]
-                }
+                Globals.setTheme(list.model[currentIndex])
             }
 
             onActiveFocusChanged: {

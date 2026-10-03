@@ -22,7 +22,7 @@ Rectangle{
 
     Process {
         id: doSleep
-        command: [ 'sh', '-c', 'systemctl suspend && hyprlock' ]
+        command: [ 'systemctl', 'suspend' ]
         running: false
     }
 

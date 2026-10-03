@@ -142,6 +142,8 @@ PanelWindow {
             Layout.fillHeight: true
             clip: true
             currentIndex: 0
+            highlightMoveDuration: 200
+            highlightFollowsCurrentItem: true
 
             model: ScriptModel {
                 values: DesktopEntries.applications.values.filter(
@@ -177,10 +179,12 @@ PanelWindow {
                         anchors.rightMargin: 10
 
                         Image {
-                            source: modelData.icon ? Quickshell.iconPath(modelData.icon, 'application-x-executable') : ''
+                            readonly property url fallback: Qt.resolvedUrl("../../assets/arch_logo.png")
+                            readonly property string themePath: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
+                            source: themePath !== "" ? themePath : fallback
+                            onStatusChanged: if(status === Image.Error) source = fallback
                             sourceSize.width: Globals.icon
                             sourceSize.height: Globals.icon
-
                             Layout.preferredHeight: Globals.icon
                             Layout.preferredWidth: Globals.icon
                         }
@@ -201,6 +205,7 @@ PanelWindow {
                         onClicked: {
                             ListView.view.currentIndex = index
                             modelData.execute()
+                            Globals.openLauncher = false
                         }
                     }
                 }

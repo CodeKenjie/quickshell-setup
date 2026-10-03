@@ -12,13 +12,23 @@ PanelWindow {
         top: true
         right: true
         left: true
-        bottom: true
     }
-    exclusiveZone: 0
+    exclusiveZone: pinned ? Globals.height + (Globals.topMargin * 2) : 0
     color: Globals.none
+    property bool shown: false
     property bool isActive: false
-    property bool isHovered: mouse.hovered ? true : leftHover.hovered ? true : midHover.hovered ? true : rightHover.hovered ? true : Globals.openMenu ? true : false
-    implicitHeight: Globals.height + Globals.topMargin
+    property bool pinned: Globals.pinTopBar
+    readonly property bool isHovered: mouse.hovered ? true : leftHover.hovered ? true : midHover.hovered ? true : rightHover.hovered ? true : Globals.openMenu ? true : false
+
+    onIsHoveredChanged: if (isHovered) shown = true
+    onPinnedChanged: if (pinned) shown = true
+
+    Timer {
+        id: hideTimer
+        running: topBar.shown && !topBar.isHovered && !topBar.pinned
+        interval: Globals.topBarHideInterval
+        onTriggered: topBar.shown = false
+    }
 
     GlobalShortcut {
         name: "wsShow"
@@ -31,6 +41,11 @@ PanelWindow {
         }
     }
 
+    GlobalShortcut {
+        name: "pinTopBar"
+        onPressed: Globals.pinTopBar = !Globals.pinTopBar
+    }
+
     mask: Region { 
         regions: [
             Region { item: hoverArea },
@@ -38,25 +53,6 @@ PanelWindow {
             Region { item: mid },
             Region { item: right },
         ]
-    }
-
-    function hidden(){
-        return mouse.hovered ? false 
-               : leftHover.hovered ? false 
-               : midHover.hovered ? false 
-               : rightHover.hovered ? false 
-               : Globals.openMenu ? false
-               : true
-    }
-
-    function wsShow(){
-        if (topBar.isActive) {
-            return true
-        } else if(topBar.isHovered) {
-            return true
-        } else {
-            return false
-        }
     }
 
     Rectangle {
@@ -74,22 +70,13 @@ PanelWindow {
         }
     } 
 
-    RectangularShadow {
-        anchors.fill: left
-        radius: left.radius
-        color: Globals.shadowColor
-        blur: 25
-        spread: 0.2
-        opacity: 0.3
-        offset: Qt.vector2d(0, 0)
-    }
 
     Rectangle { 
         id: left
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.leftMargin: Globals.sideMargin
-        anchors.topMargin: hidden() ? -100 : Globals.topMargin
+        anchors.topMargin: topBar.shown ? Globals.topMargin : -100
         implicitHeight: leftIsland.height
         implicitWidth: leftIsland.implicitWidth + 30
         color: Globals.bgColor
@@ -113,22 +100,24 @@ PanelWindow {
         Behavior on anchors.topMargin {
             NumberAnimation { duration: 200 }
         }
+
+        RectangularShadow {
+            anchors.fill: parent
+            radius: left.radius
+            color: Globals.shadowColor
+            blur: 20
+            spread: 0
+            opacity: 0.1
+            offset: Qt.vector2d(0, 0)
+            z: -1
+        }
     }
 
-    RectangularShadow {
-        anchors.fill: mid
-        radius: mid.radius
-        color: Globals.shadowColor
-        blur: 25
-        spread: 0.2
-        opacity: 0.3
-        offset: Qt.vector2d(0, 0)
-    }
 
     Rectangle { 
         id: mid
         anchors.top: parent.top
-        anchors.topMargin: !wsShow() ? -100 : Globals.topMargin
+        anchors.topMargin: (topBar.shown || topBar.isActive) ? Globals.topMargin : -100
         anchors.horizontalCenter: parent.horizontalCenter
         color: Globals.bgColor
         implicitHeight: Globals.height
@@ -156,6 +145,7 @@ PanelWindow {
                 if(wsShowTimer.running == true) {
                     topBar.isActive = false
                 }
+
                 topBar.isActive = false
             }
         }
@@ -163,16 +153,17 @@ PanelWindow {
         Behavior on anchors.topMargin {
             NumberAnimation { duration: 200 }
         }
-    }
 
-    RectangularShadow {
-        anchors.fill: right
-        radius: right.radius
-        color: Globals.shadowColor
-        blur: 25
-        spread: 0.2
-        opacity: 0.3
-        offset: Qt.vector2d(0, 0)
+        RectangularShadow {
+            anchors.fill: parent
+            radius: mid.radius
+            color: Globals.shadowColor
+            blur: 20
+            spread: 0
+            opacity: 0.1
+            offset: Qt.vector2d(0, 0)
+            z: -1
+        }
     }
 
     Rectangle { 
@@ -180,7 +171,7 @@ PanelWindow {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.rightMargin: Globals.sideMargin
-        anchors.topMargin: hidden() ? -100 : Globals.topMargin
+        anchors.topMargin: topBar.shown ? Globals.topMargin : -100
         implicitHeight: rightIsland.height
         implicitWidth: rightIsland.implicitWidth + 30
         radius: Globals.radius
@@ -205,6 +196,16 @@ PanelWindow {
         Behavior on anchors.topMargin {
             NumberAnimation { duration: 200 }
         }
-    }
 
+        RectangularShadow {
+            anchors.fill: parent
+            radius: right.radius
+            color: Globals.shadowColor
+            blur: 20
+            spread: 0
+            opacity: 0.1
+            offset: Qt.vector2d(0, 0)
+            z: -1
+        }
+    }
 }

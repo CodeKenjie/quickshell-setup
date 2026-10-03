@@ -11,6 +11,15 @@ Rectangle{
 
     property var device: Networking.devices?.values.find(d => d.connected)
     property string deviceType: device?.type === 1 ? 'Wifi' : device?.type === 2 ? 'Wired' : 'None'
+    property var hasInternet: Networking.connectivity === NetworkConnectivity.Full
+
+    Component.onCompleted: {
+        if(!Networking.connectivityCheckEnabled) {
+            Networking.connectivityCheckEnabled = true
+        }
+
+        Networking.checkConnectivity();
+    }
 
     Row {
         id: content
@@ -26,7 +35,7 @@ Rectangle{
             font.family: Globals.fontFam
             font.bold: true
             visible: network.deviceType === 'Wired' ? true : false
-            text: String.fromCodePoint(0xEF44)
+            text: network.hasInternet ? String.fromCodePoint(0xF0200) : String.fromCodePoint(0xF0C9B)
         }
 
         Text {
@@ -39,8 +48,10 @@ Rectangle{
             font.bold: true
             visible: !ethernetIcon.visible
             text: {
-                if (Networking.wifiEnabled){
+                if (!Networking.wifiEnabled){
                     return String.fromCodePoint(0xF0928)
+                } else if (!network.hasInternet) {
+                    return String.fromCodePoint(0xF0920)
                 } else {
                     return String.fromCodePoint(0xF092D)
                 }
