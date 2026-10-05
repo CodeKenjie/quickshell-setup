@@ -42,6 +42,7 @@ PanelWindow {
         spread: 0
         opacity: 0.1
         offset: Qt.vector2d(0, 0)
+        visible: Globals.openMenu
     }
 
     ClippingRectangle {

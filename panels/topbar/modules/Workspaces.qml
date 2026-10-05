@@ -4,23 +4,30 @@ import Quickshell.Hyprland
 import "../../.."
 
 Row {
+    id: root
     spacing: 5
 
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: Hyprland.refreshWorkspaces()
+    }
+
+    readonly property var realWorkspaces: Hyprland.workspaces.values.filter(w => w.id > 0)
+    readonly property int count: realWorkspaces.reduce((max, w) => Math.max(max, w.id), 0)
+    readonly property int focusedId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1
+
     Repeater {
-        model: Hyprland.workspaces
+        model: root.count
 
         Rectangle {
             id: workspace
 
-            property bool isActive: modelData.focused
 
-
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                onTriggered: Hyprland.refreshWorkspaces()
-            }
+            readonly property int wsId: index + 1
+            property bool isActive: root.focusedId === wsId
+            readonly property bool hasWindows: root.realWorkspaces.some(w => w.id === wsId)
 
             width: Globals.height / 2
             height: Globals.height / 2
@@ -29,7 +36,7 @@ Row {
 
             border.color: Globals.inactiveWS
 
-            color: workspace.isActive ? Globals.activeWS : Globals.inactiveWS
+            color: workspace.isActive ? Globals.activeWS : hasWindows ? Globals.none : Globals.inactiveWS
 
             Behavior on color {
                 ColorAnimation { duration: 150 }

@@ -43,7 +43,7 @@ Singleton {
     property string wallpapers: '/home/kenjie/Pictures/Wallpapers'
     property string fontFam: 'JetBrainsMono Nerd Font'
     property string terminal: 'ghostty'
-    property int topBarHideInterval: 3 * 1000
+    property int topBarHideInterval: 1 * 1000
 
     property color none: "transparent"
     property color shadowColor: currentTheme.shadow
